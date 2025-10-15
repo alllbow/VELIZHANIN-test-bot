@@ -1,8 +1,15 @@
 from contextlib import asynccontextmanager
+import os
+import sys
 
 from pydantic import BaseModel
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+# Ensure project root is on sys.path so `database` package can be imported
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
 from database.methods import init_db
 import requests as rq

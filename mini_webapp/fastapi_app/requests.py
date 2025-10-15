@@ -1,4 +1,12 @@
 from sqlalchemy import select, update,delete, func
+import os
+import sys
+
+# Ensure project root is on sys.path so `database` package can be imported
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from database.models import User
 from database.methods import async_session
 from pydantic import BaseModel, ConfigDict
