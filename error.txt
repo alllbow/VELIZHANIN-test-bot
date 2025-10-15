@@ -1,0 +1,100 @@
+<b>ERROR</b> | bot_logger | 2025-10-13 20:48:52,789 | logging_middleware.py | __call__ | 79 | Ошибка при обработке события от пользователя 788936616: Telegram server says - Bad Request: inline keyboard button Web App URL 'http://localhost:8080/webapp/' is invalid: Only HTTPS links are allowed
+Traceback (most recent call last):
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\middlewares\logging_middleware.py", line 75, in __call__
+    result = await handler(event, data)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\dispatcher\event\handler.py", line 43, in call
+    return await wrapped()
+           ^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\handlers\start.py", line 25, in start_command
+    await bot.send_message(message.from_user.id, start_message, reply_markup=await start_kd())
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\bot.py", line 2925, in send_message
+    return await self(call, request_timeout=request_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\bot.py", line 485, in __call__
+    return await self.session(self, method, timeout=request_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\base.py", line 254, in __call__
+    return cast(TelegramType, await middleware(bot, method))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\aiohttp.py", line 185, in make_request
+    response = self.check_response(
+               ^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\base.py", line 120, in check_response
+    raise TelegramBadRequest(method=method, message=description)
+aiogram.exceptions.TelegramBadRequest: Telegram server says - Bad Request: inline keyboard button Web App URL 'http://localhost:8080/webapp/' is invalid: Only HTTPS links are allowed
+<b>ERROR</b> | bot_logger | 2025-10-13 20:50:11,164 | logging_middleware.py | __call__ | 79 | Ошибка при обработке события от пользователя 788936616: Telegram server says - Bad Request: inline keyboard button Web App URL 'http://localhost:8080/webapp/' is invalid: Only HTTPS links are allowed
+Traceback (most recent call last):
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\middlewares\logging_middleware.py", line 75, in __call__
+    result = await handler(event, data)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\dispatcher\event\handler.py", line 43, in call
+    return await wrapped()
+           ^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\handlers\start.py", line 25, in start_command
+    await bot.send_message(message.from_user.id, start_message, reply_markup=await start_kd())
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\bot.py", line 2925, in send_message
+    return await self(call, request_timeout=request_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\bot.py", line 485, in __call__
+    return await self.session(self, method, timeout=request_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\base.py", line 254, in __call__
+    return cast(TelegramType, await middleware(bot, method))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\aiohttp.py", line 185, in make_request
+    response = self.check_response(
+               ^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\base.py", line 120, in check_response
+    raise TelegramBadRequest(method=method, message=description)
+aiogram.exceptions.TelegramBadRequest: Telegram server says - Bad Request: inline keyboard button Web App URL 'http://localhost:8080/webapp/' is invalid: Only HTTPS links are allowed
+<b>ERROR</b> | bot_logger | 2025-10-13 21:28:48,990 | logging_middleware.py | __call__ | 79 | Ошибка при обработке события от пользователя 788936616: Telegram server says - Bad Request: inline keyboard button Web App URL 'http://localhost:8000/webapp/' is invalid: Only HTTPS links are allowed
+Traceback (most recent call last):
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\middlewares\logging_middleware.py", line 75, in __call__
+    result = await handler(event, data)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\dispatcher\event\handler.py", line 43, in call
+    return await wrapped()
+           ^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\handlers\start.py", line 25, in start_command
+    await bot.send_message(message.from_user.id, start_message, reply_markup=await start_kd())
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\bot.py", line 2925, in send_message
+    return await self(call, request_timeout=request_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\bot.py", line 485, in __call__
+    return await self.session(self, method, timeout=request_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\base.py", line 254, in __call__
+    return cast(TelegramType, await middleware(bot, method))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\aiohttp.py", line 185, in make_request
+    response = self.check_response(
+               ^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\base.py", line 120, in check_response
+    raise TelegramBadRequest(method=method, message=description)
+aiogram.exceptions.TelegramBadRequest: Telegram server says - Bad Request: inline keyboard button Web App URL 'http://localhost:8000/webapp/' is invalid: Only HTTPS links are allowed
+<b>ERROR</b> | bot_logger | 2025-10-13 21:55:30,639 | logging_middleware.py | __call__ | 79 | Ошибка при обработке события от пользователя 788936616: Telegram server says - Bad Request: inline keyboard button Web App URL 'https://localhost:8443/webapp/' is invalid: Wrong HTTP URL
+Traceback (most recent call last):
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\middlewares\logging_middleware.py", line 75, in __call__
+    result = await handler(event, data)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\dispatcher\event\handler.py", line 43, in call
+    return await wrapped()
+           ^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\handlers\start.py", line 25, in start_command
+    await bot.send_message(message.from_user.id, start_message, reply_markup=await start_kd())
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\bot.py", line 2925, in send_message
+    return await self(call, request_timeout=request_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\bot.py", line 485, in __call__
+    return await self.session(self, method, timeout=request_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\base.py", line 254, in __call__
+    return cast(TelegramType, await middleware(bot, method))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\aiohttp.py", line 185, in make_request
+    response = self.check_response(
+               ^^^^^^^^^^^^^^^^^^^^
+  File "B:\Work\PyCharm\WORK\VELIZHANIN_bot\.venv\Lib\site-packages\aiogram\client\session\base.py", line 120, in check_response
+    raise TelegramBadRequest(method=method, message=description)
+aiogram.exceptions.TelegramBadRequest: Telegram server says - Bad Request: inline keyboard button Web App URL 'https://localhost:8443/webapp/' is invalid: Wrong HTTP URL

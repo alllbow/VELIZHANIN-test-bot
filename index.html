@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты викторины</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 12px 16px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .toolbar .field {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        
+        .toolbar select, .toolbar input {
+            padding: 8px 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            background: white;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .results-table th {
+            background: #f8f9fa;
+            padding: 14px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .results-table td {
+            padding: 14px;
+            border-bottom: 1px solid #dee2e6;
+            color: #495057;
+        }
+        
+        .results-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .rank {
+            display: inline-block;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #e9ecef;
+            text-align: center;
+            line-height: 26px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .rank-1 { background: #ffd700; color: #fff; }
+        .rank-2 { background: #c0c0c0; color: #fff; }
+        .rank-3 { background: #cd7f32; color: #fff; }
+        
+        .score {
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        
+        .footer {
+            padding: 16px;
+            text-align: center;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .empty {
+            text-align: center;
+            color: #6c757d;
+        }
+        
+        @media (max-width: 640px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            .header { padding: 20px 14px; }
+            .header h1 { font-size: 20px; }
+            .results-table th, .results-table td { padding: 10px 8px; font-size: 14px; }
+            .avatar { width: 36px; height: 36px; font-size: 14px; }
+        }
+    </style>
+    
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏆 Результаты викторины</h1>
+            <p>Список пользователей, прошедших мини‑викторину</p>
+        </div>
+
+        <div class="toolbar">
+            <div class="field">
+                <label for="sort">Сортировать:</label>
+                <select id="sort">
+                    <option value="score_desc">По баллам (убыв.)</option>
+                    <option value="score_asc">По баллам (возр.)</option>
+                    <option value="name_asc">По имени (А→Я)</option>
+                    <option value="name_desc">По имени (Я→А)</option>
+                </select>
+            </div>
+            <div class="field">
+                <input id="search" type="text" placeholder="Поиск по имени..." />
+            </div>
+        </div>
+        
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th style="width: 56px;">#</th>
+                    <th>Участник</th>
+                    <th style="width: 140px;">Баллы</th>
+                    <th style="width: 110px;">Время</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr><td class="empty" colspan="4">Загрузка...</td></tr>
+            </tbody>
+        </table>
+        
+        <div class="footer">
+            <p id="footerText">—</p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const tg = window.Telegram?.WebApp;
+
+            function applyTelegramTheme() {
+                if (!tg) return;
+                try {
+                    tg.expand();
+                    const tp = tg.themeParams || {};
+                    const container = document.querySelector('.container');
+                    const header = document.querySelector('.header');
+                    const footer = document.querySelector('.footer');
+
+                    if (tp.bg_color) document.body.style.background = tp.bg_color;
+                    if (tp.secondary_bg_color && container) container.style.background = tp.secondary_bg_color;
+                    if (tp.header_bg_color && header) header.style.background = tp.header_bg_color;
+                    if (tp.text_color) document.body.style.color = tp.text_color;
+                    if (tp.hint_color && footer) footer.style.color = tp.hint_color;
+                } catch(e) {}
+            }
+
+            function getQueryParam(name) {
+                const params = new URLSearchParams(window.location.search);
+                return params.get(name);
+            }
+
+            function decodeBase64ToJson(b64) {
+                try {
+                    const json = atob(b64);
+                    return JSON.parse(json);
+                } catch(e) { return null; }
+            }
+
+            function normalizePlayers(players) {
+                if (!Array.isArray(players)) return [];
+                return players.map(p => ({
+                    name: String(p.name || '').trim(),
+                    score: String(p.score || ''),
+                    time: String(p.time || ''),
+                    initials: String(p.initials || '').trim()
+                })).filter(p => p.name && p.score);
+            }
+
+            function initialsFromName(name) {
+                const parts = name.split(/\s+/).filter(Boolean);
+                if (parts.length === 0) return '';
+                if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                return (parts[0][0] + parts[1][0]).toUpperCase();
+            }
+
+            function render(players) {
+                const tbody = document.getElementById('tbody');
+                tbody.innerHTML = '';
+
+                if (!players.length) {
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = 4; td.className = 'empty';
+                    td.textContent = 'Нет данных';
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                }
+
+                players.forEach((p, i) => {
+                    const tr = document.createElement('tr');
+
+                    const tdRank = document.createElement('td');
+                    const spanRank = document.createElement('span');
+                    const rank = i + 1;
+                    spanRank.className = 'rank' + (rank <= 3 ? ` rank-${rank}` : '');
+                    spanRank.textContent = String(rank);
+                    tdRank.appendChild(spanRank);
+
+                    const tdUser = document.createElement('td');
+                    const userInfo = document.createElement('div');
+                    userInfo.className = 'user-info';
+                    const avatar = document.createElement('div');
+                    avatar.className = 'avatar';
+                    avatar.textContent = p.initials || initialsFromName(p.name);
+                    const nameDiv = document.createElement('div');
+                    nameDiv.textContent = p.name;
+                    userInfo.appendChild(avatar);
+                    userInfo.appendChild(nameDiv);
+                    tdUser.appendChild(userInfo);
+
+                    const tdScore = document.createElement('td');
+                    tdScore.className = 'score';
+                    tdScore.textContent = p.score;
+
+                    const tdTime = document.createElement('td');
+                    tdTime.textContent = p.time || '';
+
+                    tr.appendChild(tdRank);
+                    tr.appendChild(tdUser);
+                    tr.appendChild(tdScore);
+                    tr.appendChild(tdTime);
+                    tbody.appendChild(tr);
+                });
+
+                const footerP = document.getElementById('footerText');
+                const updateTime = new Date().toLocaleString('ru-RU');
+                footerP.textContent = `Обновлено: ${updateTime} • Всего участников: ${players.length}`;
+            }
+
+            function showError(message) {
+                const tbody = document.getElementById('tbody');
+                tbody.innerHTML = '';
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 4; td.style.color = '#dc3545';
+                td.textContent = message;
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                document.getElementById('footerText').textContent = `Ошибка • ${new Date().toLocaleString('ru-RU')}`;
+            }
+
+            async function fetchFromApiIfProvided() {
+                const apiUrl = getQueryParam('api');
+                if (!apiUrl) return null;
+                try {
+                    const headers = {};
+                    if (tg?.initData) headers['X-Telegram-Init-Data'] = tg.initData;
+                    const resp = await fetch(apiUrl, { headers });
+                    if (!resp.ok) throw new Error('Bad response');
+                    const data = await resp.json();
+                    return normalizePlayers(data?.players || data);
+                } catch (e) { return null; }
+            }
+
+            function getPlayersFromUrlParam() {
+                const b64 = getQueryParam('data');
+                if (!b64) return null;
+                const decoded = decodeBase64ToJson(b64);
+                return normalizePlayers(decoded?.players || decoded);
+            }
+
+            function sortPlayers(players, mode) {
+                const byScore = p => parseInt(String(p.score).split('/')[0] || '0', 10) || 0;
+                const byName = p => p.name.toLowerCase();
+                if (mode === 'score_asc') return [...players].sort((a,b)=>byScore(a)-byScore(b));
+                if (mode === 'name_asc') return [...players].sort((a,b)=>byName(a).localeCompare(byName(b)));
+                if (mode === 'name_desc') return [...players].sort((a,b)=>byName(b).localeCompare(byName(a)));
+                return [...players].sort((a,b)=>byScore(b)-byScore(a));
+            }
+
+            function filterPlayers(players, q) {
+                if (!q) return players;
+                const s = q.trim().toLowerCase();
+                return players.filter(p => p.name.toLowerCase().includes(s));
+            }
+
+            async function bootstrap() {
+                applyTelegramTheme();
+
+                const isInTelegram = !!tg && (!!tg.initData || !!tg.platform);
+                const sortSel = document.getElementById('sort');
+                const searchInput = document.getElementById('search');
+
+                let players = null;
+                let base = getPlayersFromUrlParam();
+                if (!base || base.length === 0) base = await fetchFromApiIfProvided();
+
+                // Требуем реальные данные и в Telegram, и в обычном браузере
+                if (!base || base.length === 0) {
+                    showError('Нет данных. Запустите из бота или укажите ?api=URL_API либо ?data=BASE64_JSON.');
+                    return;
+                }
+                players = base;
+
+                function reRender() {
+                    const filtered = filterPlayers(players, searchInput.value);
+                    const sorted = sortPlayers(filtered, sortSel.value);
+                    render(sorted);
+                }
+
+                sortSel.addEventListener('change', reRender);
+                searchInput.addEventListener('input', reRender);
+                reRender();
+            }
+
+            document.addEventListener('DOMContentLoaded', bootstrap);
+        })();
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты викторины</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .results-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .results-table td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            color: #495057;
+        }
+        
+        .results-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .rank {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #e9ecef;
+            text-align: center;
+            line-height: 25px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .rank-1 { background: #ffd700; color: #fff; }
+        .rank-2 { background: #c0c0c0; color: #fff; }
+        .rank-3 { background: #cd7f32; color: #fff; }
+        
+        .score {
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        
+        .footer {
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .results-table th,
+            .results-table td {
+                padding: 10px 8px;
+                font-size: 14px;
+            }
+            
+            .avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏆 Результаты викторины</h1>
+            <p>Таблица лидеров по итогам викторины "Угадай Python"</p>
+        </div>
+        
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Участник</th>
+                    <th style="width: 120px;">Баллы</th>
+                    <th style="width: 100px;">Время</th>
+                </tr>
+            </thead>
+            
+        </table>
+        
+        <div class="footer">
+            <p>Обновлено: 15 декабря 2024 • Всего участников: 156</p>
+        </div>
+    </div>
+
+    <script>
+        // Telegram WebApp + динамическая отрисовка таблицы лидеров
+        (function() {
+            const tg = window.Telegram?.WebApp;
+
+            function applyTelegramTheme() {
+                if (!tg) return;
+                try {
+                    tg.expand();
+                    const tp = tg.themeParams || {};
+
+                    // Устанавливаем системные цвета (если даны) на фон контейнера
+                    const container = document.querySelector('.container');
+                    const header = document.querySelector('.header');
+                    const footer = document.querySelector('.footer');
+
+                    if (tp.bg_color) {
+                        document.body.style.background = tp.bg_color;
+                    }
+                    if (tp.secondary_bg_color && container) {
+                        container.style.background = tp.secondary_bg_color;
+                    }
+                    if (tp.header_bg_color && header) {
+                        header.style.background = tp.header_bg_color;
+                    }
+                    if (tp.text_color) {
+                        document.body.style.color = tp.text_color;
+                    }
+                    if (tp.hint_color && footer) {
+                        footer.style.color = tp.hint_color;
+                    }
+                } catch(e) {
+                    // оставляем дефолтную тему
+                }
+            }
+
+            function getQueryParam(name) {
+                const params = new URLSearchParams(window.location.search);
+                return params.get(name);
+            }
+
+            function decodeBase64ToJson(b64) {
+                try {
+                    const json = atob(b64);
+                    return JSON.parse(json);
+                } catch(e) {
+                    return null;
+                }
+            }
+
+            // Формат ожидаемых данных: [{ name, score, time, initials? }]
+            function normalizePlayers(players) {
+                if (!Array.isArray(players)) return [];
+                return players
+                    .map((p) => ({
+                        name: String(p.name || '').trim(),
+                        score: String(p.score || ''),
+                        time: String(p.time || ''),
+                        initials: String(p.initials || '').trim()
+                    }))
+                    .filter(p => p.name && p.score);
+            }
+
+            function initialsFromName(name) {
+                const parts = name.split(/\s+/).filter(Boolean);
+                if (parts.length === 0) return '';
+                if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                return (parts[0][0] + parts[1][0]).toUpperCase();
+            }
+
+            function renderLeaderboard(players) {
+                const tbody = document.querySelector('.results-table tbody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                players.forEach((p, idx) => {
+                    const rank = idx + 1;
+                    const tr = document.createElement('tr');
+
+                    const tdRank = document.createElement('td');
+                    const spanRank = document.createElement('span');
+                    spanRank.className = 'rank' + (rank <= 3 ? ` rank-${rank}` : '');
+                    spanRank.textContent = String(rank);
+                    tdRank.appendChild(spanRank);
+
+                    const tdUser = document.createElement('td');
+                    const userInfo = document.createElement('div');
+                    userInfo.className = 'user-info';
+                    const avatar = document.createElement('div');
+                    avatar.className = 'avatar';
+                    avatar.textContent = p.initials || initialsFromName(p.name);
+                    const nameDiv = document.createElement('div');
+                    nameDiv.textContent = p.name;
+                    userInfo.appendChild(avatar);
+                    userInfo.appendChild(nameDiv);
+                    tdUser.appendChild(userInfo);
+
+                    const tdScore = document.createElement('td');
+                    tdScore.className = 'score';
+                    tdScore.textContent = p.score;
+
+                    const tdTime = document.createElement('td');
+                    tdTime.textContent = p.time || '';
+
+                    tr.appendChild(tdRank);
+                    tr.appendChild(tdUser);
+                    tr.appendChild(tdScore);
+                    tr.appendChild(tdTime);
+                    tbody.appendChild(tr);
+                });
+
+                // Обновляем подвал
+                const footerP = document.querySelector('.footer p');
+                const updateTime = new Date().toLocaleString('ru-RU');
+                if (footerP) {
+                    footerP.textContent = `Обновлено: ${updateTime} • Всего участников: ${players.length}`;
+                }
+            }
+
+            function showError(message) {
+                const tbody = document.querySelector('.results-table tbody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 4;
+                td.style.color = '#dc3545';
+                td.textContent = message;
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+
+                const footerP = document.querySelector('.footer p');
+                const updateTime = new Date().toLocaleString('ru-RU');
+                if (footerP) {
+                    footerP.textContent = `Обновлено: ${updateTime} • Всего участников: 0`;
+                }
+            }
+
+            async function fetchFromApiIfProvided() {
+                const apiUrl = getQueryParam('api');
+                if (!apiUrl) return null;
+                try {
+                    const headers = {};
+                    if (tg?.initData) {
+                        headers['X-Telegram-Init-Data'] = tg.initData;
+                    }
+                    const response = await fetch(apiUrl, { headers });
+                    if (!response.ok) throw new Error('Bad response');
+                    const data = await response.json();
+                    return normalizePlayers(data?.players || data);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function getPlayersFromUrlParam() {
+                const b64 = getQueryParam('data');
+                if (!b64) return null;
+                const decoded = decodeBase64ToJson(b64);
+                return normalizePlayers(decoded?.players || decoded);
+            }
+
+            
+            
+
+            async function bootstrap() {
+                applyTelegramTheme();
+
+                const isInTelegram = !!tg && (!!tg.initData || !!tg.platform);
+
+                // В Telegram: допускаем только реальные данные (URL data или API). Без них — ошибка.
+                if (isInTelegram) {
+                    let players = getPlayersFromUrlParam();
+                    if (!players || players.length === 0) {
+                        players = await fetchFromApiIfProvided();
+                    }
+                    if (!players || players.length === 0) {
+                        showError('Нет данных. Откройте страницу из бота или задайте параметр api.');
+                        return;
+                    }
+                    renderLeaderboard(players);
+                    return;
+                }
+
+                // В обычном браузере: допускаем демо-данные как fallback
+                let players = getPlayersFromUrlParam();
+                if (!players || players.length === 0) {
+                    players = await fetchFromApiIfProvided();
+                }
+                if (!players || players.length === 0) {
+                    players = demoData();
+                }
+                renderLeaderboard(players);
+            }
+
+            document.addEventListener('DOMContentLoaded', bootstrap);
+        })();
+    </script>
+</body>
+</html>

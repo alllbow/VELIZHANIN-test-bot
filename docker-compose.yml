@@ -1,0 +1,26 @@
+# Текущий файл необходимо вынести на уровень с корневой папкой проекта
+version: '3.8'
+
+services:
+  db:
+    image: postgres:14
+    container_name: db
+    env_file:
+      - .env # Енв для создания БД, который лежит на уровне с композом
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  bot:
+    build:
+      context: ./name_folder  # Замените на правильное имя папки
+      dockerfile: Dockerfile
+    container_name: bot
+    env_file: ./name_folder/.env # Замените на правильное имя папки
+    depends_on:
+      - db
+    volumes:
+      - ./name_folder:/app  # Замените на правильное имя папки
+
+volumes:
+  pgdata:
+    driver: local
