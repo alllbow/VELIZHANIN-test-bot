@@ -12,7 +12,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from database.methods import init_db
-import requests as rq
+from . import requests as rq
 
 
 @asynccontextmanager

@@ -1,4 +1,8 @@
-from aiogram.types import Message
+from typing import TYPE_CHECKING, Any
+if TYPE_CHECKING:
+    from aiogram.types import Message
+else:
+    Message = Any
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.orm import sessionmaker
 from settings.settings import *
