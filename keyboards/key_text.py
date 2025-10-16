@@ -4,6 +4,7 @@ AI_ASK_BTN = "🤖 Получить совет от ИИ"
 INFO_BTN = "ℹ️ О боте"
 BACK_BTN = "⬅️ Вернуться назад"
 READY_BTN = "Готов!"
+OPEN_WEBAPP_BTN = "🧩 Открыть мини-приложение"
 
 ANSWER1_BTN = "append()"
 ANSWER2_BTN = "add()"

@@ -3,6 +3,7 @@
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from .key_text import *
+from config_reader import config
 
 
 async def start_kd() -> InlineKeyboardMarkup:
@@ -17,8 +18,24 @@ async def start_kd() -> InlineKeyboardMarkup:
     keyboard.row(InlineKeyboardButton(text=INFO_BTN, callback_data="bot_info"))
     keyboard.row(
         InlineKeyboardButton(
-            text="📊 Результаты",
-            web_app=WebAppInfo(url="https://alllbow.github.io/?api=https://example.com/api/leaderboard")
+            text=OPEN_WEBAPP_BTN,
+            web_app=WebAppInfo(url=f"{config.WEBAPP_URL}?v=5&api=https://c8e7cdb22189f6.lhr.life")
+        )
+    )
+    return keyboard.as_markup()
+
+
+async def webapp_kd() -> InlineKeyboardMarkup:
+    """
+    Кнопка для открытия Telegram WebApp.
+
+    :return: InlineKeyboardMarkup
+    """
+    keyboard = InlineKeyboardBuilder()
+    keyboard.row(
+        InlineKeyboardButton(
+            text=OPEN_WEBAPP_BTN,
+            web_app=WebAppInfo(url=f"{config.WEBAPP_URL}?v=5&api=https://c8e7cdb22189f6.lhr.life")
         )
     )
     return keyboard.as_markup()

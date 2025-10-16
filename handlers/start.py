@@ -1,10 +1,11 @@
 from typing import Union
-from aiogram import Dispatcher, types, F
+from aiogram import Dispatcher, types, F, Router
 from aiogram.enums import ParseMode
-from aiogram.filters import Command, StateFilter
+from aiogram.filters import Command, StateFilter, CommandStart
 
 # from database.methods import add_question, add_wish, add_review
 from database.states import BotState
+from database.models import *
 from loader import bot
 from aiogram.fsm.context import FSMContext
 from settings.constants import *
@@ -15,6 +16,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import update, delete
 # from database.models import async_session, User, Review, Wish, Question
+from utils.helpers import add_quiz_result
+
+
+router = Router(name="common")
 
 
 async def start_command(message: Union[types.Message, types.CallbackQuery], state: FSMContext):
@@ -23,6 +28,18 @@ async def start_command(message: Union[types.Message, types.CallbackQuery], stat
     if isinstance(message, types.CallbackQuery):
         await message.message.delete()
     await bot.send_message(message.from_user.id, start_message, reply_markup=await start_kd())
+
+
+@router.message(CommandStart())
+async def webapp_command(message: Union[types.Message, types.CallbackQuery], state: FSMContext):
+    """Отправить кнопку для открытия мини-приложения Telegram WebApp"""
+    # Не трогаем базу здесь, чтобы избежать падений при недоступной БД
+    if isinstance(message, types.CallbackQuery):
+        await message.message.delete()
+        chat_id = message.from_user.id
+    else:
+        chat_id = message.from_user.id
+    await bot.send_message(chat_id, "Открой мини‑приложение:", reply_markup=await webapp_kd())
 
 
 async def info_handler(message: Union[types.Message, types.CallbackQuery], state: FSMContext):
@@ -79,7 +96,15 @@ async def quiz_answer_handler(callback: types.CallbackQuery, state: FSMContext):
         await state.set_state(BotState.quiz_question3)
         await bot.send_message(callback.from_user.id, question3, reply_markup=await third_quest_kd())
     elif current_state == BotState.quiz_question3:
-        # Викторина завершена
+        # Викторина завершена — фиксируем результат
+        user_data = await state.get_data()
+        correct_count = int(user_data.get('correct_answers', 0) or 0)
+        try:
+            user_name = callback.from_user.full_name or callback.from_user.first_name or ""
+        except Exception:
+            user_name = ""
+        add_quiz_result(user_name, f"{correct_count}/3")
+
         await state.clear()
         await bot.send_message(callback.from_user.id, quiz_complete_msg, reply_markup=await start_kd())
 
@@ -87,6 +112,7 @@ async def quiz_answer_handler(callback: types.CallbackQuery, state: FSMContext):
 def register_start_handlers(dp: Dispatcher):
     # Основные команды
     dp.message.register(start_command, Command("start"))
+    dp.message.register(webapp_command, Command("webapp"))
     dp.callback_query.register(start_command, F.data == "return_back")
     
     # Информация о боте

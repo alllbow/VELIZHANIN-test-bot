@@ -3,6 +3,8 @@
 """
 
 import os
+
+from django.contrib.sitemaps.views import index
 from dotenv import load_dotenv, find_dotenv
 
 if not find_dotenv():
@@ -22,3 +24,4 @@ LOG_CHAT_ID = os.environ.get('LOG_CHAT_ID')
 
 """Авторизация"""
 AUTHORIZATION_TOKEN = os.environ.get('AUTHORIZATION_TOKEN')
+

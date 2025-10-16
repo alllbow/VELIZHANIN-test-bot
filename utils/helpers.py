@@ -16,6 +16,11 @@ _RESULTS_FILE = os.environ.get("QUIZ_RESULTS_FILE", "quiz_results.json")
 
 
 def add_quiz_result(name: str, score: str, time_str: str = "") -> None:
+    # Пропускаем сохранение, если уже есть запись с тем же именем и результатом
+    for item in _QUIZ_RESULTS:
+        if item.get("name") == name and item.get("score") == score:
+            return
+
     # Добавляем вверх списка; можно ограничить длину
     _QUIZ_RESULTS.append({
         "name": name,
